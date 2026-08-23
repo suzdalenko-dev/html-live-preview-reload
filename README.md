@@ -1,0 +1,2 @@
+En el menu con el click derecho añadir la opcion que se llama
+HTML Live Preview Reload pulsando en este "boton" se habre la pestala en vs code con el hosting local en un puerto 3001 si no esta libre 3002 y asi y carga el archivo html/css/js/pdf o lo que halla, simpre carga lo que sea, como si es sql, y si abrimos esta url en el navegador pues alli tenemos la web
