@@ -98,7 +98,7 @@ Previsualiza únicamente código en el que confíes: una página local puede eje
 ## Desarrollo y empaquetado
 
 ```bash
-npm install
+npm ci
 npm run check
 npm run package:vsix
 ```
