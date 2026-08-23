@@ -24,7 +24,7 @@ Preview local files beside your code or in your system browser, served from a sa
 2. Select an HTML file—or any other local file—in the editor or Explorer.
 3. Press `Alt+L`, then `Alt+P` for the side preview, or `Alt+L`, then `Alt+B` for your system browser.
 
-You can also right-click a file or folder and choose **Open Live Preview Beside** or **Open Preview in Browser**.
+You can also right-click inside an editor or on a file/folder in Explorer, open **HTML Live Preview & Reload**, and choose **Start HTML Live Server**, **Open Live Preview Beside**, or **Open Preview in Browser**.
 
 ## Keyboard shortcuts
 
@@ -57,6 +57,7 @@ Open the Command Palette (`Ctrl+Shift+P` / `⇧⌘P`) and search for **HTML Live
 
 | Command | Purpose |
 |---|---|
+| Start HTML Live Server | Starts the local server without forcing a preview to open |
 | Open Live Preview Beside | Opens an embedded browser-like tab beside the editor |
 | Open Preview in Browser | Opens the selected file through the local server in your default browser |
 | Refresh Preview | Reloads the active embedded preview |

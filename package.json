@@ -63,6 +63,12 @@
   "contributes": {
     "commands": [
       {
+        "command": "html-live-preview-reload.startServer",
+        "title": "%command.startServer.title%",
+        "category": "%command.category%",
+        "icon": "$(play)"
+      },
+      {
         "command": "html-live-preview-reload.openPreview",
         "title": "%command.openPreview.title%",
         "category": "%command.category%",
@@ -105,24 +111,64 @@
         "icon": "$(close-all)"
       }
     ],
+    "submenus": [
+      {
+        "id": "htmlLivePreviewReload.contextMenu",
+        "label": "%submenu.contextMenu.label%"
+      }
+    ],
     "menus": {
       "explorer/context": [
         {
-          "command": "html-live-preview-reload.openPreview",
-          "when": "resourceScheme == file",
+          "submenu": "htmlLivePreviewReload.contextMenu",
+          "when": "isFileSystemResource",
           "group": "navigation@50"
-        },
-        {
-          "command": "html-live-preview-reload.openInBrowser",
-          "when": "resourceScheme == file",
-          "group": "navigation@51"
         }
       ],
       "editor/context": [
         {
+          "submenu": "htmlLivePreviewReload.contextMenu",
+          "when": "isFileSystemResource",
+          "group": "z_commands@40"
+        }
+      ],
+      "htmlLivePreviewReload.contextMenu": [
+        {
+          "command": "html-live-preview-reload.startServer",
+          "group": "1_server@1"
+        },
+        {
           "command": "html-live-preview-reload.openPreview",
-          "when": "resourceScheme == file",
-          "group": "navigation@50"
+          "group": "2_preview@1"
+        },
+        {
+          "command": "html-live-preview-reload.openInBrowser",
+          "group": "2_preview@2"
+        },
+        {
+          "command": "html-live-preview-reload.refreshPreview",
+          "when": "htmlLivePreviewReload.hasRunningServer",
+          "group": "3_manage@1"
+        },
+        {
+          "command": "html-live-preview-reload.copyPreviewUrl",
+          "when": "htmlLivePreviewReload.hasRunningServer",
+          "group": "3_manage@2"
+        },
+        {
+          "command": "html-live-preview-reload.showServers",
+          "when": "htmlLivePreviewReload.hasRunningServer",
+          "group": "3_manage@3"
+        },
+        {
+          "command": "html-live-preview-reload.stopServer",
+          "when": "htmlLivePreviewReload.hasRunningServer",
+          "group": "4_stop@1"
+        },
+        {
+          "command": "html-live-preview-reload.stopAllServers",
+          "when": "htmlLivePreviewReload.hasRunningServer",
+          "group": "4_stop@2"
         }
       ],
       "editor/title": [
