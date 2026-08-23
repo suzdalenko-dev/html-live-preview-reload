@@ -1,6 +1,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const path = require('node:path');
 const { describe, it } = require('node:test');
 const {
   getContentDescriptor,
@@ -63,7 +64,10 @@ describe('path security', () => {
       ? 'C:\\workspace\\site'
       : '/workspace/site';
 
-    assert.equal(resolveRequestPath(rootPath, '/assets/app.js')?.endsWith('assets/app.js'), true);
+    assert.equal(
+      resolveRequestPath(rootPath, '/assets/app.js'),
+      path.join(rootPath, 'assets', 'app.js')
+    );
     assert.equal(resolveRequestPath(rootPath, '/..%5Csecret.txt'), undefined);
     assert.equal(resolveRequestPath(rootPath, '/%E0%A4%A'), undefined);
     assert.equal(resolveRequestPath(rootPath, '/file%00.txt'), undefined);
