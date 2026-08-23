@@ -1,9 +1,18 @@
-# Change Log
+# Changelog
 
-All notable changes to the "html-live-preview-reload" extension will be documented in this file.
+All notable changes to HTML Live Preview & Reload are documented here.
 
-Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how to structure this file.
+## [0.1.0] - 2026-08-23
 
-## [Unreleased]
+### Added
 
-- Initial release
+- Embedded browser-like preview beside the editor.
+- System-browser preview through a loopback-only local HTTP server.
+- Automatic reload on save, while typing, or disabled through settings.
+- Multi-root servers with automatic free-port selection.
+- HTML, directory, text, image, PDF, audio, video, and binary file serving.
+- Byte-range support for PDF and media playback.
+- Path traversal and symbolic-link escape protection.
+- Explorer context menus, editor command, status bar, server management, and URL copying.
+- Conflict-resistant `Alt+L` keyboard chord family.
+- English and Spanish Marketplace documentation and command metadata.
