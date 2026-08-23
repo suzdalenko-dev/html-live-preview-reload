@@ -13,6 +13,7 @@ suite('HTML Live Preview & Reload extension', () => {
     await extension.activate();
 
     const commands = await vscode.commands.getCommands(true);
+    assert.ok(commands.includes('html-live-preview-reload.startServer'));
     assert.ok(commands.includes('html-live-preview-reload.openPreview'));
     assert.ok(commands.includes('html-live-preview-reload.openInBrowser'));
     assert.ok(commands.includes('html-live-preview-reload.refreshPreview'));

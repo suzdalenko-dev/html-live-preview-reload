@@ -16,3 +16,4 @@ All notable changes to HTML Live Preview & Reload are documented here.
 - Explorer context menus, editor command, status bar, server management, and URL copying.
 - Conflict-resistant `Alt+L` keyboard chord family.
 - English and Spanish Marketplace documentation and command metadata.
+- Explicit **Start HTML Live Server** command and a complete editor/Explorer context submenu.

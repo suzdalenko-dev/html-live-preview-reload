@@ -49,6 +49,31 @@ function activate(context) {
   updateServerStatus(serverManager.entries);
 
   const commands = [
+    registerCommand('startServer', async (resource) => {
+      const target = resolveResource(resource);
+
+      if (target === undefined) {
+        showSelectFileWarning();
+        return;
+      }
+
+      await runCommand('Could not start the HTML Live Server.', outputChannel, async () => {
+        const entry = await serverManager.getOrCreate(target);
+        log(`HTML Live Server ready: ${entry.server.localOrigin}`);
+
+        const selection = await vscode.window.showInformationMessage(
+          `HTML Live Server is running at ${entry.server.localOrigin}`,
+          'Open Live Preview',
+          'Open in Browser'
+        );
+
+        if (selection === 'Open Live Preview') {
+          await previewManager.open(target);
+        } else if (selection === 'Open in Browser') {
+          await previewManager.openInBrowser(target);
+        }
+      });
+    }),
     registerCommand('openPreview', async (resource) => {
       const target = resolveResource(resource);
 

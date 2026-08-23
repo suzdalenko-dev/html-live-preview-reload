@@ -24,7 +24,7 @@ Previsualiza archivos locales junto a tu código o en el navegador del sistema, 
 2. Selecciona un HTML —o cualquier otro archivo local— en el editor o Explorador.
 3. Pulsa `Alt+L` y después `Alt+P` para verlo en paralelo, o `Alt+L` y después `Alt+B` para abrirlo en tu navegador.
 
-También puedes hacer clic derecho sobre un archivo o carpeta y elegir **Abrir vista previa en paralelo** o **Abrir vista previa en el navegador**.
+También puedes hacer clic derecho dentro del editor o sobre un archivo/carpeta en el Explorador, abrir **HTML Live Preview & Reload** y elegir **Iniciar servidor HTML Live**, **Abrir vista previa en paralelo** o **Abrir vista previa en el navegador**.
 
 ## Teclas rápidas
 
@@ -57,6 +57,7 @@ Abre la paleta (`Ctrl+Shift+P` / `⇧⌘P`) y busca **HTML Live Preview & Reload
 
 | Comando | Función |
 |---|---|
+| Iniciar servidor HTML Live | Inicia el servidor local sin obligar a abrir una vista previa |
 | Abrir vista previa en paralelo | Abre una pestaña con navegador integrado junto al editor |
 | Abrir vista previa en el navegador | Abre el archivo seleccionado en el navegador predeterminado |
 | Actualizar vista previa | Recarga la vista integrada activa |
