@@ -60,6 +60,18 @@
     }
   },
   "main": "./dist/extension.js",
+  "files": [
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "dist/extension.js",
+    "media/preview.css",
+    "media/preview.js",
+    "images/icon.png",
+    "package.nls.json",
+    "package.nls.es.json",
+    "docs/README.es.md"
+  ],
   "contributes": {
     "commands": [
       {
@@ -262,7 +274,7 @@
     "test:integration": "npm run compile && vscode-test",
     "test": "npm run test:unit",
     "check": "npm run lint && npm run test:unit && npm run package",
-    "package:vsix": "npm run check && vsce package"
+    "package:vsix": "vsce package"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

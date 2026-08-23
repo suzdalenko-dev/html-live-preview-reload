@@ -103,7 +103,7 @@ Only preview code you trust. A local HTML page can still run JavaScript and make
 ## Development and packaging
 
 ```bash
-npm install
+npm ci
 npm run check
 npm run package:vsix
 ```

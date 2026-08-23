@@ -2,6 +2,13 @@
 
 All notable changes to HTML Live Preview & Reload are documented here.
 
+## [Unreleased]
+
+### Changed
+
+- Restricted Marketplace packages to an explicit allowlist of runtime assets and user-facing documentation.
+- Removed optional repository scaffolding that is not used to build, test, run, or publish the extension.
+
 ## [0.1.0] - 2026-08-23
 
 ### Added
