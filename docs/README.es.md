@@ -104,6 +104,10 @@ npm run package:vsix
 
 Pulsa `F5` para abrir el host de desarrollo. El empaquetado crea `html-live-preview-reload-0.1.0.vsix`, instalable desde **Extensiones: Instalar desde VSIX...**.
 
+`F5` ejecuta una vez la tarea `npm: compile` y después inicia el host de desarrollo. Ya no espera al observador permanente de webpack. Para compilar continuamente mientras programas, ejecuta `npm run watch` en otro terminal.
+
+Si VS Code todavía recuerda la antigua tarea previa `npm: watch` después de actualizar el repositorio, ejecuta **Tareas: Terminar tarea**, después **Desarrollador: Recargar ventana** y vuelve a pulsar `F5`.
+
 ## Licencia
 
 [MIT](../LICENSE) © 2026 Alexey Suzdalenko.

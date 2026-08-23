@@ -2,13 +2,14 @@
   "version": "2.0.0",
   "tasks": [
     {
+      "label": "npm: compile",
       "type": "npm",
-      "script": "watch",
-      "problemMatcher": "$ts-webpack-watch",
-      "isBackground": true,
+      "script": "compile",
+      "problemMatcher": [],
       "presentation": {
-        "reveal": "never",
-        "group": "watchers"
+        "reveal": "silent",
+        "panel": "dedicated",
+        "clear": true
       },
       "group": {
         "kind": "build",
@@ -16,6 +17,7 @@
       }
     },
     {
+      "label": "npm: test:unit",
       "type": "npm",
       "script": "test:unit",
       "problemMatcher": [],
