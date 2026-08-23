@@ -1,57 +1,232 @@
 {
   "name": "html-live-preview-reload",
-  "displayName": "HTML Live Preview Reload",
-  "description": "Serve any workspace file on localhost with live reload.",
-  "version": "0.0.1",
+  "displayName": "%displayName%",
+  "description": "%description%",
+  "version": "0.1.0",
+  "publisher": "suzdalenko-dev",
+  "author": {
+    "name": "Alexey Suzdalenko",
+    "url": "https://suzdalenko.com"
+  },
+  "license": "MIT",
+  "pricing": "Free",
+  "icon": "images/icon.png",
+  "homepage": "https://github.com/suzdalenko-dev/html-live-preview-reload#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/suzdalenko-dev/html-live-preview-reload.git"
+  },
+  "bugs": {
+    "url": "https://github.com/suzdalenko-dev/html-live-preview-reload/issues"
+  },
   "engines": {
-    "vscode": "^1.134.0"
+    "vscode": "^1.100.0"
   },
   "categories": [
+    "Visualization",
     "Other"
   ],
-  "activationEvents": [
-    "onCommand:html-live-preview-reload.openPreview"
+  "keywords": [
+    "html",
+    "html preview",
+    "live preview",
+    "live reload",
+    "auto reload",
+    "live server",
+    "local server",
+    "embedded browser",
+    "side preview",
+    "web preview",
+    "css",
+    "javascript",
+    "pdf",
+    "sql"
   ],
+  "galleryBanner": {
+    "color": "#071638",
+    "theme": "dark"
+  },
+  "extensionKind": [
+    "workspace"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "%capabilities.untrustedWorkspaces.description%"
+    },
+    "virtualWorkspaces": {
+      "supported": false,
+      "description": "%capabilities.virtualWorkspaces.description%"
+    }
+  },
   "main": "./dist/extension.js",
   "contributes": {
     "commands": [
       {
         "command": "html-live-preview-reload.openPreview",
-        "title": "HTML Live Preview Reload"
+        "title": "%command.openPreview.title%",
+        "category": "%command.category%",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "html-live-preview-reload.openInBrowser",
+        "title": "%command.openInBrowser.title%",
+        "category": "%command.category%",
+        "icon": "$(link-external)"
+      },
+      {
+        "command": "html-live-preview-reload.refreshPreview",
+        "title": "%command.refreshPreview.title%",
+        "category": "%command.category%",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "html-live-preview-reload.copyPreviewUrl",
+        "title": "%command.copyPreviewUrl.title%",
+        "category": "%command.category%",
+        "icon": "$(copy)"
+      },
+      {
+        "command": "html-live-preview-reload.showServers",
+        "title": "%command.showServers.title%",
+        "category": "%command.category%",
+        "icon": "$(server-environment)"
+      },
+      {
+        "command": "html-live-preview-reload.stopServer",
+        "title": "%command.stopServer.title%",
+        "category": "%command.category%",
+        "icon": "$(debug-stop)"
+      },
+      {
+        "command": "html-live-preview-reload.stopAllServers",
+        "title": "%command.stopAllServers.title%",
+        "category": "%command.category%",
+        "icon": "$(close-all)"
       }
     ],
     "menus": {
-      "editor/context": [
-        {
-          "command": "html-live-preview-reload.openPreview",
-          "when": "editorLangId != markdown",
-          "group": "navigation@50"
-        }
-      ],
       "explorer/context": [
         {
           "command": "html-live-preview-reload.openPreview",
-          "when": "resourceSet",
+          "when": "resourceScheme == file",
+          "group": "navigation@50"
+        },
+        {
+          "command": "html-live-preview-reload.openInBrowser",
+          "when": "resourceScheme == file",
+          "group": "navigation@51"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "html-live-preview-reload.openPreview",
+          "when": "resourceScheme == file",
+          "group": "navigation@50"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "html-live-preview-reload.openPreview",
+          "when": "resourceScheme == file",
           "group": "navigation@50"
         }
       ]
+    },
+    "keybindings": [
+      {
+        "command": "html-live-preview-reload.openPreview",
+        "key": "alt+l alt+p",
+        "when": "resourceScheme == file"
+      },
+      {
+        "command": "html-live-preview-reload.openInBrowser",
+        "key": "alt+l alt+b",
+        "when": "resourceScheme == file"
+      },
+      {
+        "command": "html-live-preview-reload.refreshPreview",
+        "key": "alt+l alt+r",
+        "when": "htmlLivePreviewReload.previewActive || htmlLivePreviewReload.hasRunningServer"
+      }
+    ],
+    "configuration": {
+      "title": "%configuration.title%",
+      "properties": {
+        "htmlLivePreviewReload.startingPort": {
+          "type": "number",
+          "default": 3001,
+          "minimum": 1024,
+          "maximum": 65535,
+          "scope": "resource",
+          "description": "%configuration.startingPort.description%"
+        },
+        "htmlLivePreviewReload.reloadMode": {
+          "type": "string",
+          "enum": [
+            "onSave",
+            "onType",
+            "off"
+          ],
+          "enumDescriptions": [
+            "%configuration.reloadMode.onSave%",
+            "%configuration.reloadMode.onType%",
+            "%configuration.reloadMode.off%"
+          ],
+          "default": "onSave",
+          "scope": "resource",
+          "description": "%configuration.reloadMode.description%"
+        },
+        "htmlLivePreviewReload.reloadDelay": {
+          "type": "number",
+          "default": 150,
+          "minimum": 0,
+          "maximum": 5000,
+          "scope": "resource",
+          "description": "%configuration.reloadDelay.description%"
+        },
+        "htmlLivePreviewReload.serverRoot": {
+          "type": "string",
+          "default": "",
+          "scope": "resource",
+          "description": "%configuration.serverRoot.description%"
+        },
+        "htmlLivePreviewReload.excludeDirectories": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            ".git",
+            "node_modules"
+          ],
+          "scope": "resource",
+          "description": "%configuration.excludeDirectories.description%"
+        }
+      }
     }
   },
   "scripts": {
-    "vscode:prepublish": "npm run package",
-    "compile": "webpack",
-    "watch": "webpack --watch",
+    "vscode:prepublish": "npm run check",
+    "compile": "webpack --mode development",
+    "watch": "webpack --watch --mode development",
     "package": "webpack --mode production --devtool hidden-source-map",
-    "pretest": "npm run compile && npm run lint",
-    "lint": "eslint src",
-    "test": "vscode-test"
+    "lint": "eslint src media webpack.config.js",
+    "test:unit": "node --test src/test/core.test.js src/test/previewServer.test.js",
+    "test:integration": "npm run compile && vscode-test",
+    "test": "npm run test:unit",
+    "check": "npm run lint && npm run test:unit && npm run package",
+    "package:vsix": "npm run check && vsce package"
   },
   "devDependencies": {
-    "eslint": "^10.5.0",
-    "webpack": "^5.107.2",
-    "webpack-cli": "^7.0.3",
+    "@eslint/js": "^10.0.1",
     "@vscode/test-cli": "^0.0.15",
-    "@vscode/test-electron": "^3.0.0"
+    "@vscode/test-electron": "^3.1.0",
+    "@vscode/vsce": "^3.9.2",
+    "eslint": "^10.9.0",
+    "globals": "^17.11.0",
+    "webpack": "^5.109.2",
+    "webpack-cli": "^7.2.2"
   },
   "overrides": {
     "diff": "^8.0.4",

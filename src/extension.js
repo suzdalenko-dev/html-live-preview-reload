@@ -1,173 +1,291 @@
-const vscode = require('vscode');
-const fs = require('node:fs');
-const http = require('node:http');
+'use strict';
+
 const path = require('node:path');
+const vscode = require('vscode');
+const { PreviewManager } = require('./preview/previewManager');
+const { ServerManager } = require('./server/serverManager');
 
-const FIRST_PORT = 3001;
-const RELOAD_ENDPOINT = '/__html_live_preview_reload';
-const mimeTypes = {
-  '.css': 'text/css; charset=utf-8',
-  '.csv': 'text/csv; charset=utf-8',
-  '.gif': 'image/gif',
-  '.htm': 'text/html; charset=utf-8',
-  '.html': 'text/html; charset=utf-8',
-  '.jpeg': 'image/jpeg',
-  '.jpg': 'image/jpeg',
-  '.js': 'text/javascript; charset=utf-8',
-  '.json': 'application/json; charset=utf-8',
-  '.pdf': 'application/pdf',
-  '.png': 'image/png',
-  '.svg': 'image/svg+xml',
-  '.txt': 'text/plain; charset=utf-8',
-  '.xml': 'application/xml; charset=utf-8'
-};
-
-class PreviewServer {
-  constructor() {
-    this.server = undefined;
-    this.watcher = undefined;
-    this.clients = new Set();
-    this.root = '';
-    this.filePath = '';
-  }
-
-  async open(filePath) {
-    this.filePath = filePath;
-    this.root = getServingRoot(filePath);
-    this.watcher?.close();
-    this.watcher = fs.watch(filePath, () => this.reload());
-
-    if (!this.server) {
-      for (let port = FIRST_PORT; ; port += 1) {
-        try {
-          await this.listen(port);
-          return port;
-        } catch (error) {
-          if (error.code !== 'EADDRINUSE') {
-            throw error;
-          }
-        }
-      }
-    }
-    return this.server.address().port;
-  }
-
-  getUrl() {
-    const relativePath = path.relative(this.root, this.filePath)
-      .split(path.sep).map(segment => encodeURIComponent(segment)).join('/');
-    return `http://localhost:${this.server.address().port}/${relativePath}`;
-  }
-
-  dispose() {
-    this.watcher?.close();
-    for (const client of this.clients) {
-      client.end();
-    }
-    this.clients.clear();
-    this.server?.close();
-    this.server = undefined;
-  }
-
-  listen(port) {
-    return new Promise((resolve, reject) => {
-      const server = http.createServer((request, response) => this.handleRequest(request, response));
-      const onError = error => {
-        server.removeListener('listening', onListening);
-        reject(error);
-      };
-      const onListening = () => {
-        server.removeListener('error', onError);
-        this.server = server;
-        resolve();
-      };
-      server.once('error', onError);
-      server.once('listening', onListening);
-      server.listen(port, '127.0.0.1');
-    });
-  }
-
-  handleRequest(request, response) {
-    const requestUrl = new URL(request.url ?? '/', 'http://localhost');
-    if (requestUrl.pathname === RELOAD_ENDPOINT) {
-      response.writeHead(200, {
-        'Cache-Control': 'no-cache',
-        'Connection': 'keep-alive',
-        'Content-Type': 'text/event-stream'
-      });
-      response.write(': connected\n\n');
-      this.clients.add(response);
-      request.on('close', () => this.clients.delete(response));
-      return;
-    }
-
-    let requestedPath;
-    try {
-      requestedPath = path.resolve(this.root, `.${decodeURIComponent(requestUrl.pathname)}`);
-    } catch {
-      response.writeHead(400).end('Invalid path');
-      return;
-    }
-    if (!isWithin(requestedPath, this.root)) {
-      response.writeHead(403).end('Forbidden');
-      return;
-    }
-
-    fs.readFile(requestedPath, (error, content) => {
-      if (error) {
-        response.writeHead(error.code === 'ENOENT' ? 404 : 500).end(error.message);
-        return;
-      }
-      const extension = path.extname(requestedPath).toLowerCase();
-      const body = extension === '.html' || extension === '.htm'
-        ? injectReloadScript(content.toString('utf8')) : content;
-      response.writeHead(200, { 'Content-Type': mimeTypes[extension] ?? 'application/octet-stream' });
-      response.end(body);
-    });
-  }
-
-  reload() {
-    for (const client of this.clients) {
-      client.write('data: reload\n\n');
-    }
-  }
-}
-
-function getServingRoot(filePath) {
-  return vscode.workspace.getWorkspaceFolder(vscode.Uri.file(filePath))?.uri.fsPath ?? path.dirname(filePath);
-}
-
-function isWithin(candidate, root) {
-  const relative = path.relative(root, candidate);
-  return relative === '' || (relative !== '..' && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative));
-}
-
-function injectReloadScript(html) {
-  const script = `<script>(function(){var source=new EventSource('${RELOAD_ENDPOINT}');source.onmessage=function(){location.reload();};})();</script>`;
-  return /<\/body>/i.test(html) ? html.replace(/<\/body>/i, `${script}</body>`) : `${script}${html}`;
-}
-
-const previewServer = new PreviewServer();
+let activeRuntime;
 
 function activate(context) {
-  const disposable = vscode.commands.registerCommand('html-live-preview-reload.openPreview', async resource => {
-    const fileUri = resource ?? vscode.window.activeTextEditor?.document.uri;
-    if (!fileUri || fileUri.scheme !== 'file') {
-      vscode.window.showWarningMessage('Selecciona un archivo local para abrir la vista previa.');
+  const outputChannel = vscode.window.createOutputChannel(
+    'HTML Live Preview & Reload',
+    { log: true }
+  );
+  const log = (message) => outputChannel.info(message);
+  const serverManager = new ServerManager(log);
+  const previewManager = new PreviewManager(context.extensionUri, serverManager);
+  const statusBarItem = vscode.window.createStatusBarItem(
+    vscode.StatusBarAlignment.Right,
+    90
+  );
+  statusBarItem.command = 'html-live-preview-reload.showServers';
+  statusBarItem.name = 'HTML Live Preview & Reload';
+
+  const updateServerStatus = (entries) => {
+    void vscode.commands.executeCommand(
+      'setContext',
+      'htmlLivePreviewReload.hasRunningServer',
+      entries.length > 0
+    );
+
+    if (entries.length === 0) {
+      statusBarItem.hide();
       return;
     }
-    try {
-      const port = await previewServer.open(fileUri.fsPath);
-      await vscode.env.openExternal(vscode.Uri.parse(previewServer.getUrl()));
-      vscode.window.showInformationMessage(`HTML Live Preview Reload activo en http://localhost:${port}`);
-    } catch (error) {
-      vscode.window.showErrorMessage(`No se pudo iniciar la vista previa: ${error.message}`);
+
+    statusBarItem.text = entries.length === 1
+      ? `$(radio-tower) Preview :${entries[0].server.port}`
+      : `$(radio-tower) ${entries.length} previews`;
+    statusBarItem.tooltip = entries
+      .map((entry) => `${entry.server.localOrigin} — ${entry.rootPath}`)
+      .join('\n');
+    statusBarItem.show();
+  };
+
+  const serverStatusSubscription = serverManager.onDidChangeServers(
+    updateServerStatus
+  );
+  updateServerStatus(serverManager.entries);
+
+  const commands = [
+    registerCommand('openPreview', async (resource) => {
+      const target = resolveResource(resource);
+
+      if (target === undefined) {
+        showSelectFileWarning();
+        return;
+      }
+
+      await runCommand('Could not open the live preview.', outputChannel, async () => {
+        const panel = await previewManager.open(target);
+        log(`Opened embedded preview: ${panel.currentUrl}`);
+      });
+    }),
+    registerCommand('openInBrowser', async (resource) => {
+      const target = resolveResource(resource);
+
+      if (target === undefined) {
+        showSelectFileWarning();
+        return;
+      }
+
+      await runCommand('Could not open the preview in your browser.', outputChannel, async () => {
+        const url = await previewManager.openInBrowser(target);
+        log(`Opened system browser: ${url}`);
+      });
+    }),
+    registerCommand('refreshPreview', async (resource) => {
+      if (previewManager.reloadActive()) {
+        return;
+      }
+
+      const target = resolveResource(resource);
+      const entry = target === undefined
+        ? undefined
+        : serverManager.findForResource(target);
+
+      if (entry === undefined) {
+        void vscode.window.showInformationMessage(
+          'No active preview is available to refresh.'
+        );
+        return;
+      }
+
+      serverManager.reload(entry, 'manual', target?.fsPath);
+    }),
+    registerCommand('copyPreviewUrl', async (resource) => {
+      if (await previewManager.copyActiveUrl()) {
+        void vscode.window.showInformationMessage('Preview URL copied.');
+        return;
+      }
+
+      const target = resolveResource(resource);
+
+      if (target === undefined) {
+        showSelectFileWarning();
+        return;
+      }
+
+      await runCommand('Could not copy the preview URL.', outputChannel, async () => {
+        const { url } = await previewManager.getPreviewUrl(target);
+        await vscode.env.clipboard.writeText(url);
+        void vscode.window.showInformationMessage('Preview URL copied.');
+      });
+    }),
+    registerCommand('showServers', async () => {
+      await showRunningServers(serverManager, previewManager, outputChannel);
+    }),
+    registerCommand('stopServer', async (resource) => {
+      const target = resolveResource(resource) ??
+        (previewManager.activePanel === undefined
+          ? undefined
+          : vscode.Uri.file(previewManager.activePanel.rootPath));
+
+      if (target === undefined) {
+        void vscode.window.showInformationMessage(
+          'No preview server is associated with the current file.'
+        );
+        return;
+      }
+
+      await runCommand('Could not stop the preview server.', outputChannel, async () => {
+        const stopped = await serverManager.stopForResource(target);
+
+        if (!stopped) {
+          void vscode.window.showInformationMessage(
+            'No preview server is associated with the current file.'
+          );
+        }
+      });
+    }),
+    registerCommand('stopAllServers', async () => {
+      await runCommand('Could not stop all preview servers.', outputChannel, async () => {
+        await serverManager.stopAll();
+      });
+    })
+  ];
+
+  context.subscriptions.push(
+    outputChannel,
+    statusBarItem,
+    serverStatusSubscription,
+    ...commands
+  );
+
+  activeRuntime = {
+    previewManager,
+    serverManager
+  };
+  log(`Extension activated (version ${context.extension.packageJSON.version}).`);
+}
+
+async function deactivate() {
+  const runtime = activeRuntime;
+  activeRuntime = undefined;
+
+  if (runtime === undefined) {
+    return;
+  }
+
+  runtime.previewManager.dispose();
+  await runtime.serverManager.dispose();
+}
+
+function registerCommand(commandName, handler) {
+  return vscode.commands.registerCommand(
+    `html-live-preview-reload.${commandName}`,
+    handler
+  );
+}
+
+function resolveResource(resource) {
+  if (resource instanceof vscode.Uri && resource.scheme === 'file') {
+    return resource;
+  }
+
+  const editorUri = vscode.window.activeTextEditor?.document.uri;
+  return editorUri?.scheme === 'file' ? editorUri : undefined;
+}
+
+function showSelectFileWarning() {
+  void vscode.window.showWarningMessage(
+    'Select a local file or folder to preview.'
+  );
+}
+
+async function runCommand(errorPrefix, outputChannel, action) {
+  try {
+    await action();
+  } catch (error) {
+    const message = formatError(error);
+    outputChannel.error(`${errorPrefix} ${message}`);
+    const selection = await vscode.window.showErrorMessage(
+      `${errorPrefix} ${message}`,
+      'Show Log'
+    );
+
+    if (selection === 'Show Log') {
+      outputChannel.show(true);
+    }
+  }
+}
+
+async function showRunningServers(serverManager, previewManager, outputChannel) {
+  const entries = serverManager.entries;
+
+  if (entries.length === 0) {
+    void vscode.window.showInformationMessage('No preview servers are running.');
+    return;
+  }
+
+  const selectedServer = await vscode.window.showQuickPick(
+    entries.map((entry) => ({
+      description: entry.server.localOrigin,
+      detail: entry.rootPath,
+      entry,
+      label: `$(radio-tower) ${path.basename(entry.rootPath) || entry.rootPath}`
+    })),
+    {
+      matchOnDescription: true,
+      matchOnDetail: true,
+      placeHolder: 'Select a running preview server'
+    }
+  );
+
+  if (selectedServer === undefined) {
+    return;
+  }
+
+  const action = await vscode.window.showQuickPick([
+    {
+      action: 'open',
+      description: 'Show its directory or index.html beside the editor',
+      label: '$(open-preview) Open root preview'
+    },
+    {
+      action: 'copy',
+      description: selectedServer.entry.server.localOrigin,
+      label: '$(copy) Copy local server URL'
+    },
+    {
+      action: 'stop',
+      description: 'Close this server and its preview tabs',
+      label: '$(debug-stop) Stop server'
+    }
+  ], {
+    placeHolder: selectedServer.entry.rootPath
+  });
+
+  if (action === undefined) {
+    return;
+  }
+
+  await runCommand('Could not perform the server action.', outputChannel, async () => {
+    switch (action.action) {
+      case 'open':
+        await previewManager.open(vscode.Uri.file(selectedServer.entry.rootPath));
+        break;
+      case 'copy':
+        await vscode.env.clipboard.writeText(
+          selectedServer.entry.server.localOrigin
+        );
+        void vscode.window.showInformationMessage('Local server URL copied.');
+        break;
+      case 'stop':
+        await serverManager.stop(selectedServer.entry);
+        break;
+      default:
+        break;
     }
   });
-  context.subscriptions.push(disposable);
 }
 
-function deactivate() {
-  previewServer.dispose();
+function formatError(error) {
+  return error instanceof Error ? error.message : String(error);
 }
 
-module.exports = { activate, deactivate };
+module.exports = {
+  activate,
+  deactivate
+};

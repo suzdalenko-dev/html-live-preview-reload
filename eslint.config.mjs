@@ -1,27 +1,45 @@
-import typescriptEslint from "typescript-eslint";
+import eslint from '@eslint/js';
+import globals from 'globals';
 
-export default [{
-    files: ["**/*.ts"],
-}, {
-    plugins: {
-        "@typescript-eslint": typescriptEslint.plugin,
-    },
-
+export default [
+  {
+    ignores: ['dist/**', 'node_modules/**', '*.vsix']
+  },
+  eslint.configs.recommended,
+  {
+    files: ['src/**/*.js', 'webpack.config.js'],
     languageOptions: {
-        parser: typescriptEslint.parser,
-        ecmaVersion: 2022,
-        sourceType: "module",
+      ecmaVersion: 2022,
+      globals: globals.node,
+      sourceType: 'commonjs'
     },
-
     rules: {
-        "@typescript-eslint/naming-convention": ["warn", {
-            selector: "import",
-            format: ["camelCase", "PascalCase"],
-        }],
-
-        curly: "warn",
-        eqeqeq: "warn",
-        "no-throw-literal": "warn",
-        semi: "warn",
-    },
-}];
+      curly: ['error', 'all'],
+      eqeqeq: ['error', 'always'],
+      'no-throw-literal': 'error',
+      'no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+      semi: ['error', 'always']
+    }
+  },
+  {
+    files: ['media/**/*.js'],
+    languageOptions: {
+      ecmaVersion: 2022,
+      globals: {
+        ...globals.browser,
+        acquireVsCodeApi: 'readonly'
+      },
+      sourceType: 'script'
+    }
+  },
+  {
+    files: ['src/test/extension.integration.test.js'],
+    languageOptions: {
+      globals: {
+        ...globals.node,
+        suite: 'readonly',
+        test: 'readonly'
+      }
+    }
+  }
+];

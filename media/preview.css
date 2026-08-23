@@ -1,0 +1,120 @@
+:root {
+  color-scheme: light dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+.preview-shell {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  padding: 0;
+}
+
+body {
+  background: var(--vscode-editor-background);
+  color: var(--vscode-editor-foreground);
+  font-family: var(--vscode-font-family);
+}
+
+.preview-shell {
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+
+.toolbar {
+  align-items: center;
+  background: var(--vscode-editorGroupHeader-tabsBackground);
+  border-bottom: 1px solid var(--vscode-panel-border);
+  display: grid;
+  gap: 6px;
+  grid-template-columns: auto minmax(80px, 1fr) auto;
+  min-height: 40px;
+  padding: 5px 8px;
+}
+
+.navigation-buttons,
+.utility-buttons {
+  display: flex;
+  gap: 2px;
+}
+
+button {
+  align-items: center;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: var(--vscode-icon-foreground);
+  cursor: pointer;
+  display: inline-flex;
+  font: 17px/1 var(--vscode-font-family);
+  height: 28px;
+  justify-content: center;
+  min-width: 28px;
+  padding: 0 6px;
+}
+
+button:hover {
+  background: var(--vscode-toolbar-hoverBackground);
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: 1px;
+}
+
+.location-form {
+  margin: 0;
+  min-width: 0;
+}
+
+#location {
+  background: var(--vscode-input-background);
+  border: 1px solid var(--vscode-input-border, transparent);
+  border-radius: 4px;
+  color: var(--vscode-input-foreground);
+  font: 12px/1.4 var(--vscode-font-family);
+  height: 28px;
+  padding: 3px 9px;
+  width: 100%;
+}
+
+.frame-container {
+  min-height: 0;
+  position: relative;
+}
+
+#preview-frame {
+  background: #ffffff;
+  border: 0;
+  height: 100%;
+  position: relative;
+  width: 100%;
+  z-index: 2;
+}
+
+.loading {
+  align-items: center;
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  opacity: .65;
+  position: absolute;
+  z-index: 1;
+}
+
+.visually-hidden {
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  width: 1px;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
